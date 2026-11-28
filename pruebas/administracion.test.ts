@@ -446,7 +446,7 @@ describe('la llave nunca se muestra', () => {
 			environment: 'live',
 			keyType: 'account',
 			company: EMPRESA,
-			apiVersion: '2026-11-18'
+			apiVersion: '2026-11-28'
 		});
 	});
 

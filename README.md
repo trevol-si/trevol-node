@@ -10,7 +10,7 @@ electrónica y eventos RADIAN ante la DIAN (Colombia). Documentación: <https://
 > Standard Webhooks signature verification, cursor pagination iterators and PDF/XML/ZIP downloads. Account keys (`tva_test_`/`tva_live_`)
 > manage several companies: `trevol.account.*`, and `company` / `withCompany()` for company operations. Docs are in Spanish like the API.
 
-**Versión 0.6.0** — API `2026-11-18`. Licencia MIT.
+**Versión 0.7.0** — API `2026-11-28`. Licencia MIT.
 
 ## Instalación
 
@@ -134,10 +134,11 @@ Hasta 2 reintentos (3 intentos) con espera creciente (0,5 s, 1 s, 2 s… con top
 
 ### La versión de la API
 
-El SDK fija `Trevol-Version: 2026-11-18` en cada petición. **Ojo:** una llave de una versión anterior que empiece a usar este SDK
-pasa a `2026-11-18` (el encabezado manda): un `422 validation_error` trae todos los problemas de los datos juntos en `errors`, no solo el
+El SDK fija `Trevol-Version: 2026-11-28` en cada petición. **Ojo:** una llave de una versión anterior que empiece a usar este SDK
+pasa a `2026-11-28` (el encabezado manda): una nota crédito o débito sin `payment` sobre una factura de Trevol toma el pago de
+esa factura (antes, contado); un `422 validation_error` trae todos los problemas de los datos juntos en `errors`, no solo el
 primero, y si la llave estaba en `2026-10-21`, recibe `202 processing` donde antes recibía `503`. Si todavía no quieres ese cambio, fija
-la versión que usabas: `new Trevol(llave, { apiVersion: '2026-10-22' })`. Más en <https://platform.trevol.si/docs/versiones>.
+la versión que usabas: `new Trevol(llave, { apiVersion: '2026-11-18' })`. Más en <https://platform.trevol.si/docs/versiones>.
 
 ### Errores tipados
 
@@ -188,7 +189,7 @@ Un `{ signal }` para cancelar sí se puede pasar directo.
 
 ```ts
 new Trevol(llave, {
-	apiVersion: '2026-11-18', // Trevol-Version en cada petición
+	apiVersion: '2026-11-28', // Trevol-Version en cada petición
 	maxRetries: 2, // 0 los apaga
 	timeout: 65, // segundos por intento
 	maxRetryAfter: 60, // segundos

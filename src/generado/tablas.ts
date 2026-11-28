@@ -22,8 +22,8 @@ import {
 	TestEventDataFromJSON,
 } from './models/index.js';
 
-export const VERSION = "0.6.0";
-export const API_VERSION = "2026-11-18";
+export const VERSION = "0.7.0";
+export const API_VERSION = "2026-11-28";
 
 export interface InfoOperacion {
 	readonly operationId: string;
