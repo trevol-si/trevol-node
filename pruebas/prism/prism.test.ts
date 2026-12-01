@@ -91,7 +91,7 @@ describe.skipIf(!URL_PRISM)('contra Prism (servidor simulado desde docs/api/open
 		expect(e).toBeInstanceOf(TrevolError);
 		expect((e as TrevolError).status).toBe(429);
 		expect((e as TrevolError).retryable).toBe(true);
-		expect((e as TrevolError).idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+		expect((e as TrevolError).idempotencyKey).toMatch(/^trevol-sdk:[0-9a-f-]{36}$/);
 	});
 
 	it('crea un endpoint de webhooks y manda la prueba (202)', async () => {
