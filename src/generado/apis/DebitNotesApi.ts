@@ -59,7 +59,7 @@ export interface CorrectDebitNoteRequest {
      */
     noteInput: NoteInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -70,7 +70,7 @@ export interface CreateDebitNoteRequest {
      */
     noteInput: NoteInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -165,7 +165,7 @@ export interface SendDebitNoteEmailRequest {
      */
     id: string;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
     /**
@@ -798,7 +798,7 @@ export class DebitNotesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  `Idempotency-Key` obligatoria: repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
+     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  Con `Idempotency-Key` (opcional), repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
      * Reenviar el correo de una nota débito
      */
     async sendDebitNoteEmailRaw(requestParameters: SendDebitNoteEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailResend>> {
@@ -809,7 +809,7 @@ export class DebitNotesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  `Idempotency-Key` obligatoria: repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
+     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  Con `Idempotency-Key` (opcional), repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
      * Reenviar el correo de una nota débito
      */
     async sendDebitNoteEmail(requestParameters: SendDebitNoteEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailResend> {

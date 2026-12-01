@@ -167,6 +167,10 @@ export interface ItemInput {
      * Propiedades libres de la línea (hasta 20; no en el transporte de carga). Solo en facturas.
      */
     properties?: Array<ItemProperty>;
+    /**
+     * Atajo del IVA: `"vat": 19` es lo mismo que `"taxes": [{"code": "01", "rate": 19}]` (19, 5 o 0). Se suma a los demás impuestos de `taxes`; no mandes el IVA en los dos. Solo al crear: la respuesta lo trae en `taxes`.
+     */
+    vat?: string;
 }
 
 
@@ -218,6 +222,7 @@ export function ItemInputFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'consignment': json['consignment'] == null ? undefined : ItemConsignmentFromJSON(json['consignment']),
         'notary': json['notary'] == null ? undefined : ItemNotaryFromJSON(json['notary']),
         'properties': json['properties'] == null ? undefined : ((json['properties'] as Array<any>).map(ItemPropertyFromJSON)),
+        'vat': json['vat'] == null ? undefined : json['vat'],
     };
 }
 
@@ -253,6 +258,7 @@ export function ItemInputToJSONTyped(value?: ItemInput | null, ignoreDiscriminat
         'consignment': ItemConsignmentToJSON(value['consignment']),
         'notary': ItemNotaryToJSON(value['notary']),
         'properties': value['properties'] == null ? undefined : ((value['properties'] as Array<any>).map(ItemPropertyToJSON)),
+        'vat': value['vat'],
     };
 }
 

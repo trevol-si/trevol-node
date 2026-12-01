@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { DocumentFileUrls } from './DocumentFileUrls.js';
+import {
+    DocumentFileUrlsFromJSON,
+    DocumentFileUrlsFromJSONTyped,
+    DocumentFileUrlsToJSON,
+    DocumentFileUrlsToJSONTyped,
+} from './DocumentFileUrls.js';
 import type { EquivalentDocumentReference } from './EquivalentDocumentReference.js';
 import {
     EquivalentDocumentReferenceFromJSON,
@@ -20,13 +27,6 @@ import {
     EquivalentDocumentReferenceToJSON,
     EquivalentDocumentReferenceToJSONTyped,
 } from './EquivalentDocumentReference.js';
-import type { Payment } from './Payment.js';
-import {
-    PaymentFromJSON,
-    PaymentFromJSONTyped,
-    PaymentToJSON,
-    PaymentToJSONTyped,
-} from './Payment.js';
 import type { Customer } from './Customer.js';
 import {
     CustomerFromJSON,
@@ -34,20 +34,6 @@ import {
     CustomerToJSON,
     CustomerToJSONTyped,
 } from './Customer.js';
-import type { EquivalentAdjustmentItem } from './EquivalentAdjustmentItem.js';
-import {
-    EquivalentAdjustmentItemFromJSON,
-    EquivalentAdjustmentItemFromJSONTyped,
-    EquivalentAdjustmentItemToJSON,
-    EquivalentAdjustmentItemToJSONTyped,
-} from './EquivalentAdjustmentItem.js';
-import type { References } from './References.js';
-import {
-    ReferencesFromJSON,
-    ReferencesFromJSONTyped,
-    ReferencesToJSON,
-    ReferencesToJSONTyped,
-} from './References.js';
 import type { AllowanceCharge } from './AllowanceCharge.js';
 import {
     AllowanceChargeFromJSON,
@@ -69,6 +55,34 @@ import {
     DianResultToJSON,
     DianResultToJSONTyped,
 } from './DianResult.js';
+import type { PdfDesignApplied } from './PdfDesignApplied.js';
+import {
+    PdfDesignAppliedFromJSON,
+    PdfDesignAppliedFromJSONTyped,
+    PdfDesignAppliedToJSON,
+    PdfDesignAppliedToJSONTyped,
+} from './PdfDesignApplied.js';
+import type { Payment } from './Payment.js';
+import {
+    PaymentFromJSON,
+    PaymentFromJSONTyped,
+    PaymentToJSON,
+    PaymentToJSONTyped,
+} from './Payment.js';
+import type { EquivalentAdjustmentItem } from './EquivalentAdjustmentItem.js';
+import {
+    EquivalentAdjustmentItemFromJSON,
+    EquivalentAdjustmentItemFromJSONTyped,
+    EquivalentAdjustmentItemToJSON,
+    EquivalentAdjustmentItemToJSONTyped,
+} from './EquivalentAdjustmentItem.js';
+import type { References } from './References.js';
+import {
+    ReferencesFromJSON,
+    ReferencesFromJSONTyped,
+    ReferencesToJSON,
+    ReferencesToJSONTyped,
+} from './References.js';
 import type { Delivery } from './Delivery.js';
 import {
     DeliveryFromJSON,
@@ -90,13 +104,6 @@ import {
     DocumentTotalsToJSON,
     DocumentTotalsToJSONTyped,
 } from './DocumentTotals.js';
-import type { PdfDesignApplied } from './PdfDesignApplied.js';
-import {
-    PdfDesignAppliedFromJSON,
-    PdfDesignAppliedFromJSONTyped,
-    PdfDesignAppliedToJSON,
-    PdfDesignAppliedToJSONTyped,
-} from './PdfDesignApplied.js';
 
 /**
  * Una nota de ajuste de un documento equivalente (crédito 94 o débito 93). Se expide como la factura: archivos `pdf`, `xml`, `zip` y `dian_response`.
@@ -228,6 +235,10 @@ export interface EquivalentDocumentAdjustment {
      * El diseño fijado al emitir; null mientras está pendiente.
      */
     pdf_design?: PdfDesignApplied | null;
+    /**
+     * La URL de cada archivo (la misma ruta `GET …/{id}/{archivo}`, con tu llave), o `null` mientras la DIAN no lo valida.
+     */
+    file_urls?: DocumentFileUrls;
 }
 
 
@@ -331,6 +342,7 @@ export function EquivalentDocumentAdjustmentFromJSONTyped(json: any, ignoreDiscr
         'equivalent_document': json['equivalent_document'] == null ? undefined : EquivalentDocumentReferenceFromJSON(json['equivalent_document']),
         'pdf_design_id': json['pdf_design_id'] === undefined ? undefined : json['pdf_design_id'] === null ? null : json['pdf_design_id'],
         'pdf_design': json['pdf_design'] === undefined ? undefined : json['pdf_design'] === null ? null : PdfDesignAppliedFromJSON(json['pdf_design']),
+        'file_urls': json['file_urls'] == null ? undefined : DocumentFileUrlsFromJSON(json['file_urls']),
     };
 }
 
@@ -376,6 +388,7 @@ export function EquivalentDocumentAdjustmentToJSONTyped(value?: EquivalentDocume
         'equivalent_document': EquivalentDocumentReferenceToJSON(value['equivalent_document']),
         'pdf_design_id': value['pdf_design_id'],
         'pdf_design': PdfDesignAppliedToJSON(value['pdf_design']),
+        'file_urls': DocumentFileUrlsToJSON(value['file_urls']),
     };
 }
 

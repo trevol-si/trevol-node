@@ -115,6 +115,10 @@ export interface CatalogEquivalentAdjustmentItem {
      * 
      */
     mandator?: ItemMandator;
+    /**
+     * Atajo del IVA: `"vat": 19` es lo mismo que `"taxes": [{"code": "01", "rate": 19}]` (19, 5 o 0). Se suma a los demás impuestos de `taxes`; no mandes el IVA en los dos. Solo al crear: la respuesta lo trae en `taxes`.
+     */
+    vat?: string;
 }
 
 
@@ -161,6 +165,7 @@ export function CatalogEquivalentAdjustmentItemFromJSONTyped(json: any, ignoreDi
         'model': json['model'] == null ? undefined : json['model'],
         'income': json['income'] == null ? undefined : json['income'],
         'mandator': json['mandator'] == null ? undefined : ItemMandatorFromJSON(json['mandator']),
+        'vat': json['vat'] == null ? undefined : json['vat'],
     };
 }
 
@@ -190,6 +195,7 @@ export function CatalogEquivalentAdjustmentItemToJSONTyped(value?: CatalogEquiva
         'model': value['model'],
         'income': value['income'],
         'mandator': ItemMandatorToJSON(value['mandator']),
+        'vat': value['vat'],
     };
 }
 

@@ -94,7 +94,7 @@ export interface Item {
     /**
      * 
      */
-    description?: string;
+    description: string;
     /**
      * Unidad de medida (tabla 13.3.6). Por defecto 94 (unidad).
      */
@@ -102,11 +102,11 @@ export interface Item {
     /**
      * Número o texto decimal con punto («150000.50»).
      */
-    quantity?: string;
+    quantity: string;
     /**
      * Precio unitario SIN impuestos.
      */
-    unit_price?: string;
+    unit_price: string;
     /**
      * Impuestos de la línea: {code, rate} porcentual, {code: "01", excluded: true} o nominal {code, unit_amount, unit?, quantity?}.
      */
@@ -167,6 +167,10 @@ export interface Item {
      * Propiedades libres de la línea (hasta 20; no en el transporte de carga). Solo en facturas.
      */
     properties?: Array<ItemProperty>;
+    /**
+     * Atajo del IVA: `"vat": 19` es lo mismo que `"taxes": [{"code": "01", "rate": 19}]` (19, 5 o 0). Se suma a los demás impuestos de `taxes`; no mandes el IVA en los dos. Solo al crear: la respuesta lo trae en `taxes`.
+     */
+    vat?: string;
 }
 
 
@@ -184,6 +188,9 @@ export type ItemIncomeEnum = typeof ItemIncomeEnum[keyof typeof ItemIncomeEnum];
  * Check if a given object implements the Item interface.
  */
 export function instanceOfItem(value: object): value is Item {
+    if (!('description' in value) || value['description'] === undefined) return false;
+    if (!('quantity' in value) || value['quantity'] === undefined) return false;
+    if (!('unit_price' in value) || value['unit_price'] === undefined) return false;
     return true;
 }
 
@@ -199,10 +206,10 @@ export function ItemFromJSONTyped(json: any, ignoreDiscriminator: boolean): Item
         
         'product_id': json['product_id'] == null ? undefined : json['product_id'],
         'code': json['code'] == null ? undefined : json['code'],
-        'description': json['description'] == null ? undefined : json['description'],
+        'description': json['description'],
         'unit': json['unit'] == null ? undefined : json['unit'],
-        'quantity': json['quantity'] == null ? undefined : json['quantity'],
-        'unit_price': json['unit_price'] == null ? undefined : json['unit_price'],
+        'quantity': json['quantity'],
+        'unit_price': json['unit_price'],
         'taxes': json['taxes'] == null ? undefined : ((json['taxes'] as Array<any>).map(ItemTaxFromJSON)),
         'discounts': json['discounts'] == null ? undefined : ((json['discounts'] as Array<any>).map(ItemAllowanceFromJSON)),
         'charges': json['charges'] == null ? undefined : ((json['charges'] as Array<any>).map(ItemAllowanceFromJSON)),
@@ -218,6 +225,7 @@ export function ItemFromJSONTyped(json: any, ignoreDiscriminator: boolean): Item
         'consignment': json['consignment'] == null ? undefined : ItemConsignmentFromJSON(json['consignment']),
         'notary': json['notary'] == null ? undefined : ItemNotaryFromJSON(json['notary']),
         'properties': json['properties'] == null ? undefined : ((json['properties'] as Array<any>).map(ItemPropertyFromJSON)),
+        'vat': json['vat'] == null ? undefined : json['vat'],
     };
 }
 
@@ -253,6 +261,7 @@ export function ItemToJSONTyped(value?: Item | null, ignoreDiscriminator: boolea
         'consignment': ItemConsignmentToJSON(value['consignment']),
         'notary': ItemNotaryToJSON(value['notary']),
         'properties': value['properties'] == null ? undefined : ((value['properties'] as Array<any>).map(ItemPropertyToJSON)),
+        'vat': value['vat'],
     };
 }
 

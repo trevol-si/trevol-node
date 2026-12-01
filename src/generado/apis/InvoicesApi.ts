@@ -29,6 +29,11 @@ import {
     EmailResendRequestToJSON,
 } from '../models/EmailResendRequest.js';
 import {
+    type InvoiceCreditNoteInput,
+    InvoiceCreditNoteInputFromJSON,
+    InvoiceCreditNoteInputToJSON,
+} from '../models/InvoiceCreditNoteInput.js';
+import {
     type InvoiceInput,
     InvoiceInputFromJSON,
     InvoiceInputToJSON,
@@ -38,6 +43,11 @@ import {
     InvoiceListFromJSON,
     InvoiceListToJSON,
 } from '../models/InvoiceList.js';
+import {
+    type InvoiceVoidInput,
+    InvoiceVoidInputFromJSON,
+    InvoiceVoidInputToJSON,
+} from '../models/InvoiceVoidInput.js';
 import {
     type Preview,
     PreviewFromJSON,
@@ -49,10 +59,20 @@ import {
     ProblemToJSON,
 } from '../models/Problem.js';
 import {
+    type RadianEvent,
+    RadianEventFromJSON,
+    RadianEventToJSON,
+} from '../models/RadianEvent.js';
+import {
     type TacitAcceptance,
     TacitAcceptanceFromJSON,
     TacitAcceptanceToJSON,
 } from '../models/TacitAcceptance.js';
+import {
+    type TacitAcceptanceInput,
+    TacitAcceptanceInputFromJSON,
+    TacitAcceptanceInputToJSON,
+} from '../models/TacitAcceptanceInput.js';
 
 export interface CorrectInvoiceRequest {
     /**
@@ -64,7 +84,7 @@ export interface CorrectInvoiceRequest {
      */
     invoiceInput: InvoiceInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -75,9 +95,39 @@ export interface CreateInvoiceRequest {
      */
     invoiceInput: InvoiceInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
+}
+
+export interface CreateInvoiceCreditNoteRequest {
+    /**
+     * El id de la factura (`inv_…`).
+     */
+    id: string;
+    /**
+     * 
+     */
+    invoiceCreditNoteInput: InvoiceCreditNoteInput;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+}
+
+export interface CreateInvoiceTacitAcceptanceRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+    /**
+     * 
+     */
+    tacitAcceptanceInput?: TacitAcceptanceInput;
 }
 
 export interface DownloadInvoiceDianResponseRequest {
@@ -177,13 +227,28 @@ export interface SendInvoiceEmailRequest {
      */
     id: string;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
     /**
      * 
      */
     emailResendRequest?: EmailResendRequest;
+}
+
+export interface VoidInvoiceRequest {
+    /**
+     * El id de la factura (`inv_…`).
+     */
+    id: string;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+    /**
+     * 
+     */
+    invoiceVoidInput?: InvoiceVoidInput;
 }
 
 /**
@@ -300,7 +365,7 @@ export class InvoicesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Valida, numera, firma y envía una factura a la DIAN. Además de la factura nacional acepta la exportación (`document_type: \"02\"`), la moneda extranjera (`currency`), los términos de entrega (`delivery_terms`), el AIU, los mandatos, el transporte de carga, los notarios, las divisas y el sector salud (`operation_type`). El envío físico de la mercancía va en `shipment` (no en `delivery`: ese es el estado del PDF, el ZIP y el correo en la respuesta). Las notas crédito y débito no admiten estos campos.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. Pide `Idempotency-Key`: repetir la misma devuelve lo mismo sin enviar nada.
+     * Valida, numera, firma y envía una factura a la DIAN. Además de la factura nacional acepta la exportación (`document_type: \"02\"`), la moneda extranjera (`currency`), los términos de entrega (`delivery_terms`), el AIU, los mandatos, el transporte de carga, los notarios, las divisas y el sector salud (`operation_type`). El envío físico de la mercancía va en `shipment` (no en `delivery`: ese es el estado del PDF, el ZIP y el correo en la respuesta). Las notas crédito y débito no admiten estos campos.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. **Reintentos:** manda tu `external_id`; repetir el pedido con el mismo `external_id` y el mismo cuerpo devuelve el mismo documento sin enviar nada (con otro cuerpo, `409 external_id_in_use`). `Idempotency-Key` es opcional.
      * Emitir una factura
      */
     async createInvoiceRaw(requestParameters: CreateInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Document>> {
@@ -311,11 +376,142 @@ export class InvoicesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Valida, numera, firma y envía una factura a la DIAN. Además de la factura nacional acepta la exportación (`document_type: \"02\"`), la moneda extranjera (`currency`), los términos de entrega (`delivery_terms`), el AIU, los mandatos, el transporte de carga, los notarios, las divisas y el sector salud (`operation_type`). El envío físico de la mercancía va en `shipment` (no en `delivery`: ese es el estado del PDF, el ZIP y el correo en la respuesta). Las notas crédito y débito no admiten estos campos.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. Pide `Idempotency-Key`: repetir la misma devuelve lo mismo sin enviar nada.
+     * Valida, numera, firma y envía una factura a la DIAN. Además de la factura nacional acepta la exportación (`document_type: \"02\"`), la moneda extranjera (`currency`), los términos de entrega (`delivery_terms`), el AIU, los mandatos, el transporte de carga, los notarios, las divisas y el sector salud (`operation_type`). El envío físico de la mercancía va en `shipment` (no en `delivery`: ese es el estado del PDF, el ZIP y el correo en la respuesta). Las notas crédito y débito no admiten estos campos.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. **Reintentos:** manda tu `external_id`; repetir el pedido con el mismo `external_id` y el mismo cuerpo devuelve el mismo documento sin enviar nada (con otro cuerpo, `409 external_id_in_use`). `Idempotency-Key` es opcional.
      * Emitir una factura
      */
     async createInvoice(requestParameters: CreateInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Document> {
         const response = await this.createInvoiceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createInvoiceCreditNote without sending the request
+     */
+    async createInvoiceCreditNoteRequestOpts(requestParameters: CreateInvoiceCreditNoteRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createInvoiceCreditNote().'
+            );
+        }
+
+        if (requestParameters['invoiceCreditNoteInput'] == null) {
+            throw new runtime.RequiredError(
+                'invoiceCreditNoteInput',
+                'Required parameter "invoiceCreditNoteInput" was null or undefined when calling createInvoiceCreditNote().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/invoices/{id}/credit_notes`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: InvoiceCreditNoteInputToJSON(requestParameters['invoiceCreditNoteInput']),
+        };
+    }
+
+    /**
+     * Arma la nota crédito desde la factura validada: el cliente, la referencia y el pago salen de ella. Manda las líneas que se devuelven (`lines`, con la cantidad si es parcial) o tus propias `items`; sin ninguno, toda la factura. Responde como `POST /v1/credit_notes` (es esa operación). 409 `invalid_state` si la factura no está `accepted`; 422 si la nota pasa del saldo de la factura.
+     * Devolver parte de una factura (nota crédito)
+     */
+    async createInvoiceCreditNoteRaw(requestParameters: CreateInvoiceCreditNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Document>> {
+        const requestOptions = await this.createInvoiceCreditNoteRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DocumentFromJSON(jsonValue));
+    }
+
+    /**
+     * Arma la nota crédito desde la factura validada: el cliente, la referencia y el pago salen de ella. Manda las líneas que se devuelven (`lines`, con la cantidad si es parcial) o tus propias `items`; sin ninguno, toda la factura. Responde como `POST /v1/credit_notes` (es esa operación). 409 `invalid_state` si la factura no está `accepted`; 422 si la nota pasa del saldo de la factura.
+     * Devolver parte de una factura (nota crédito)
+     */
+    async createInvoiceCreditNote(requestParameters: CreateInvoiceCreditNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Document> {
+        const response = await this.createInvoiceCreditNoteRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createInvoiceTacitAcceptance without sending the request
+     */
+    async createInvoiceTacitAcceptanceRequestOpts(requestParameters: CreateInvoiceTacitAcceptanceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createInvoiceTacitAcceptance().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/invoices/{id}/tacit_acceptance`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: TacitAcceptanceInputToJSON(requestParameters['tacitAcceptanceInput']),
+        };
+    }
+
+    /**
+     * Envía el evento 034 de esta factura propia (lo mismo que `POST /v1/radian_events` con `event_code: \"034\"` e `invoice_id`). El `GET` de la misma ruta dice si ya procede. Repetirlo devuelve el mismo evento.
+     * Enviar la aceptación tácita (034)
+     */
+    async createInvoiceTacitAcceptanceRaw(requestParameters: CreateInvoiceTacitAcceptanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RadianEvent>> {
+        const requestOptions = await this.createInvoiceTacitAcceptanceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RadianEventFromJSON(jsonValue));
+    }
+
+    /**
+     * Envía el evento 034 de esta factura propia (lo mismo que `POST /v1/radian_events` con `event_code: \"034\"` e `invoice_id`). El `GET` de la misma ruta dice si ya procede. Repetirlo devuelve el mismo evento.
+     * Enviar la aceptación tácita (034)
+     */
+    async createInvoiceTacitAcceptance(requestParameters: CreateInvoiceTacitAcceptanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RadianEvent> {
+        const response = await this.createInvoiceTacitAcceptanceRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -867,7 +1063,7 @@ export class InvoicesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  `Idempotency-Key` obligatoria: repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
+     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  Con `Idempotency-Key` (opcional), repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
      * Reenviar el correo de una factura
      */
     async sendInvoiceEmailRaw(requestParameters: SendInvoiceEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EmailResend>> {
@@ -878,11 +1074,73 @@ export class InvoicesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  `Idempotency-Key` obligatoria: repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
+     * Reenvía el correo del documento validado: el mismo ZIP (el AttachedDocument y el PDF), la misma plantilla y el mismo asunto. Sin cuerpo, va al destinatario de siempre: en producción, el correo del comprador (`customer.email`); en habilitación, solo a quien emitió el documento (con «[PRUEBA – sin validez legal]» en el asunto). Con `to` (de 1 a 3 direcciones; solo producción y solo con el permiso `customers:read`, porque el ZIP trae los datos del comprador) va a esas direcciones, un correo por destinatario: nadie ve a los demás.  Solo sirve cuando el documento está validado y su correo original ya terminó (si todavía se está enviando o se va a reintentar, 409 `invalid_state` con `reason: delivery_pending` y `Retry-After`; si ya no está programada, `delivery_incomplete`, sin reintento). Si el correo original falló y ya no se va a reintentar, sí se puede reenviar. A una dirección que rebotó o se quejó no le volvemos a escribir (409 `email_suppressed`). Topes: 5 reenvíos por documento al día y 200 por empresa al día en producción (20 en habilitación; cuentan reenvíos, no destinatarios: con 3 direcciones, hasta 600 correos); al pasarse, 429 con `limit: \"email_resend\"` y `Retry-After` hasta la medianoche (hora de Colombia).  Con `Idempotency-Key` (opcional), repetirla devuelve el mismo resultado sin volver a enviar. El reenvío queda en `delivery.email_resends` del documento (`last.deliveries` dice cómo le fue a cada destinatario del último reenvío, también si rebotó o se quejó después); `delivery.status` y `delivery.email` siguen hablando del correo original. Sin `customers:read`, las direcciones salen en `null`.
      * Reenviar el correo de una factura
      */
     async sendInvoiceEmail(requestParameters: SendInvoiceEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EmailResend> {
         const response = await this.sendInvoiceEmailRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for voidInvoice without sending the request
+     */
+    async voidInvoiceRequestOpts(requestParameters: VoidInvoiceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling voidInvoice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/invoices/{id}/void`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: InvoiceVoidInputToJSON(requestParameters['invoiceVoidInput']),
+        };
+    }
+
+    /**
+     * Anula la factura validada con una nota crédito por todo su valor (concepto 2, «Anulación de factura electrónica»), con su cliente, sus líneas y su pago. Repetirlo devuelve la misma nota. Si la factura ya tiene notas crédito, la anulación pasa de su saldo (422): devuelve lo que queda con `POST /v1/invoices/{id}/credit_notes`.
+     * Anular una factura
+     */
+    async voidInvoiceRaw(requestParameters: VoidInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Document>> {
+        const requestOptions = await this.voidInvoiceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DocumentFromJSON(jsonValue));
+    }
+
+    /**
+     * Anula la factura validada con una nota crédito por todo su valor (concepto 2, «Anulación de factura electrónica»), con su cliente, sus líneas y su pago. Repetirlo devuelve la misma nota. Si la factura ya tiene notas crédito, la anulación pasa de su saldo (422): devuelve lo que queda con `POST /v1/invoices/{id}/credit_notes`.
+     * Anular una factura
+     */
+    async voidInvoice(requestParameters: VoidInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Document> {
+        const response = await this.voidInvoiceRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

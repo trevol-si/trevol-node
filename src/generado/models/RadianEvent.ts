@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { RadianEventFileUrls } from './RadianEventFileUrls.js';
+import {
+    RadianEventFileUrlsFromJSON,
+    RadianEventFileUrlsFromJSONTyped,
+    RadianEventFileUrlsToJSON,
+    RadianEventFileUrlsToJSONTyped,
+} from './RadianEventFileUrls.js';
 import type { DianResult } from './DianResult.js';
 import {
     DianResultFromJSON,
@@ -125,6 +132,10 @@ export interface RadianEvent {
      * 
      */
     updated_at?: string | null;
+    /**
+     * La URL de cada archivo (la misma ruta `GET …/{id}/{archivo}`, con tu llave), o `null` mientras la DIAN no lo valida.
+     */
+    file_urls?: RadianEventFileUrls;
 }
 
 
@@ -237,6 +248,7 @@ export function RadianEventFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'tacit': json['tacit'] == null ? undefined : json['tacit'],
         'created_at': json['created_at'] == null ? undefined : json['created_at'],
         'updated_at': json['updated_at'] === undefined ? undefined : json['updated_at'] === null ? null : json['updated_at'],
+        'file_urls': json['file_urls'] == null ? undefined : RadianEventFileUrlsFromJSON(json['file_urls']),
     };
 }
 
@@ -272,6 +284,7 @@ export function RadianEventToJSONTyped(value?: RadianEvent | null, ignoreDiscrim
         'tacit': value['tacit'],
         'created_at': value['created_at'],
         'updated_at': value['updated_at'],
+        'file_urls': RadianEventFileUrlsToJSON(value['file_urls']),
     };
 }
 

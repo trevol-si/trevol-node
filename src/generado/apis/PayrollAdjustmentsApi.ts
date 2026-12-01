@@ -49,7 +49,7 @@ export interface CorrectPayrollAdjustmentRequest {
      */
     payrollAdjustmentInput: PayrollAdjustmentInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -60,7 +60,7 @@ export interface CreatePayrollAdjustmentRequest {
      */
     payrollAdjustmentInput: PayrollAdjustmentInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -209,7 +209,7 @@ export class PayrollAdjustmentsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Corrige una nota de ajuste rechazada con el **mismo número** y la vuelve a enviar.  Solo si el documento está `rejected`, `error` o `pending`. Uno `accepted` no se corrige (se ajusta con una nota) y uno que la DIAN todavía verifica es `409 invalid_state`: espera el resultado. El `external_id` y la numeración no se cambian. Pide `Idempotency-Key`.
+     * Corrige una nota de ajuste rechazada con el **mismo número** y la vuelve a enviar.  Solo si el documento está `rejected`, `error` o `pending`. Uno `accepted` no se corrige (se ajusta con una nota) y uno que la DIAN todavía verifica es `409 invalid_state`: espera el resultado. El `external_id` y la numeración no se cambian. `Idempotency-Key` opcional.
      * Corregir una nota de ajuste de nómina rechazada (mismo número) y reenviarla
      */
     async correctPayrollAdjustmentRaw(requestParameters: CorrectPayrollAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PayrollAdjustment>> {
@@ -220,7 +220,7 @@ export class PayrollAdjustmentsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Corrige una nota de ajuste rechazada con el **mismo número** y la vuelve a enviar.  Solo si el documento está `rejected`, `error` o `pending`. Uno `accepted` no se corrige (se ajusta con una nota) y uno que la DIAN todavía verifica es `409 invalid_state`: espera el resultado. El `external_id` y la numeración no se cambian. Pide `Idempotency-Key`.
+     * Corrige una nota de ajuste rechazada con el **mismo número** y la vuelve a enviar.  Solo si el documento está `rejected`, `error` o `pending`. Uno `accepted` no se corrige (se ajusta con una nota) y uno que la DIAN todavía verifica es `409 invalid_state`: espera el resultado. El `external_id` y la numeración no se cambian. `Idempotency-Key` opcional.
      * Corregir una nota de ajuste de nómina rechazada (mismo número) y reenviarla
      */
     async correctPayrollAdjustment(requestParameters: CorrectPayrollAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PayrollAdjustment> {
@@ -270,7 +270,7 @@ export class PayrollAdjustmentsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Emite la **nota de ajuste de nómina electrónica** (103). `type: \"replace\"` (Reemplazar) lleva la nómina completa corregida; `type: \"delete\"` (Eliminar) solo el predecesor y las notas. El `predecessor` es una nómina de Trevol (`pr_…` o `pra_…`, validada) o una de otra plataforma (`number`, `cune`, `issue_date`); es de la misma empresa y ambiente de la llave, del mismo trabajador, y el último de su cadena. Una nómina eliminada no se ajusta.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. Pide `Idempotency-Key`: repetir la misma devuelve lo mismo sin enviar nada.
+     * Emite la **nota de ajuste de nómina electrónica** (103). `type: \"replace\"` (Reemplazar) lleva la nómina completa corregida; `type: \"delete\"` (Eliminar) solo el predecesor y las notas. El `predecessor` es una nómina de Trevol (`pr_…` o `pra_…`, validada) o una de otra plataforma (`number`, `cune`, `issue_date`); es de la misma empresa y ambiente de la llave, del mismo trabajador, y el último de su cadena. Una nómina eliminada no se ajusta.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. **Reintentos:** manda tu `external_id`; repetir el pedido con el mismo `external_id` y el mismo cuerpo devuelve el mismo documento sin enviar nada (con otro cuerpo, `409 external_id_in_use`). `Idempotency-Key` es opcional.
      * Emitir una nota de ajuste de nómina
      */
     async createPayrollAdjustmentRaw(requestParameters: CreatePayrollAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PayrollAdjustment>> {
@@ -281,7 +281,7 @@ export class PayrollAdjustmentsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Emite la **nota de ajuste de nómina electrónica** (103). `type: \"replace\"` (Reemplazar) lleva la nómina completa corregida; `type: \"delete\"` (Eliminar) solo el predecesor y las notas. El `predecessor` es una nómina de Trevol (`pr_…` o `pra_…`, validada) o una de otra plataforma (`number`, `cune`, `issue_date`); es de la misma empresa y ambiente de la llave, del mismo trabajador, y el último de su cadena. Una nómina eliminada no se ajusta.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. Pide `Idempotency-Key`: repetir la misma devuelve lo mismo sin enviar nada.
+     * Emite la **nota de ajuste de nómina electrónica** (103). `type: \"replace\"` (Reemplazar) lleva la nómina completa corregida; `type: \"delete\"` (Eliminar) solo el predecesor y las notas. El `predecessor` es una nómina de Trevol (`pr_…` o `pra_…`, validada) o una de otra plataforma (`number`, `cune`, `issue_date`); es de la misma empresa y ambiente de la llave, del mismo trabajador, y el último de su cadena. Una nómina eliminada no se ajusta.  **Respuestas.** `201` la DIAN lo validó (`status: accepted`). `202` solo en la versión 2026-10-22: la DIAN no contestó (`processing`), otra petición lo está enviando (`sending`) o, en habilitación, el set de pruebas todavía lo valida (`validating`, en las dos versiones); trae `Location` y `Retry-After`, y el resultado llega por GET y por webhook: **no crees otro documento para la misma operación**. `422` `validation_error` (se revisó a fondo ANTES de reservar: no se gastó el número, y `errors[]` dice el campo), `dian_rejected` (con `document` y las reglas traducidas; corrige con `PUT` y el mismo número), `company_not_enabled` o `numbering_unavailable` (con `reason`). `402` `insufficient_balance` (producción sin saldo: queda `pending` con su número). `409` `external_id_in_use` o `duplicate_document` (con `existing_id`). `503` `dian_unavailable` en la 2026-10-21. **Reintentos:** manda tu `external_id`; repetir el pedido con el mismo `external_id` y el mismo cuerpo devuelve el mismo documento sin enviar nada (con otro cuerpo, `409 external_id_in_use`). `Idempotency-Key` es opcional.
      * Emitir una nota de ajuste de nómina
      */
     async createPayrollAdjustment(requestParameters: CreatePayrollAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PayrollAdjustment> {

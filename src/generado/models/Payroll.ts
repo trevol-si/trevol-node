@@ -90,6 +90,13 @@ import {
     PayrollPaymentToJSON,
     PayrollPaymentToJSONTyped,
 } from './PayrollPayment.js';
+import type { PayrollFileUrls } from './PayrollFileUrls.js';
+import {
+    PayrollFileUrlsFromJSON,
+    PayrollFileUrlsFromJSONTyped,
+    PayrollFileUrlsToJSON,
+    PayrollFileUrlsToJSONTyped,
+} from './PayrollFileUrls.js';
 
 /**
  * Una nómina electrónica individual (102). Archivos `xml`, `zip` y `dian_response`.
@@ -221,6 +228,10 @@ export interface Payroll {
      * 
      */
     updated_at?: string | null;
+    /**
+     * La URL de cada archivo (la misma ruta `GET …/{id}/{archivo}`, con tu llave), o `null` mientras la DIAN no lo valida.
+     */
+    file_urls?: PayrollFileUrls;
 }
 
 
@@ -322,6 +333,7 @@ export function PayrollFromJSONTyped(json: any, ignoreDiscriminator: boolean): P
         'files': json['files'] == null ? undefined : PayrollFilesFromJSON(json['files']),
         'created_at': json['created_at'] == null ? undefined : json['created_at'],
         'updated_at': json['updated_at'] === undefined ? undefined : json['updated_at'] === null ? null : json['updated_at'],
+        'file_urls': json['file_urls'] == null ? undefined : PayrollFileUrlsFromJSON(json['file_urls']),
     };
 }
 
@@ -367,6 +379,7 @@ export function PayrollToJSONTyped(value?: Payroll | null, ignoreDiscriminator: 
         'files': PayrollFilesToJSON(value['files']),
         'created_at': value['created_at'],
         'updated_at': value['updated_at'],
+        'file_urls': PayrollFileUrlsToJSON(value['file_urls']),
     };
 }
 

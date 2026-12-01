@@ -47,7 +47,7 @@ export interface CreateNumberingRequestRequest {
      */
     numberingRequestInput: NumberingRequestInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }

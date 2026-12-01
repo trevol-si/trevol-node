@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { DocumentFileUrls } from './DocumentFileUrls.js';
+import {
+    DocumentFileUrlsFromJSON,
+    DocumentFileUrlsFromJSONTyped,
+    DocumentFileUrlsToJSON,
+    DocumentFileUrlsToJSONTyped,
+} from './DocumentFileUrls.js';
 import type { InvoiceReference } from './InvoiceReference.js';
 import {
     InvoiceReferenceFromJSON,
@@ -243,6 +250,10 @@ export interface Document {
      * El diseño fijado al emitir; null mientras está pendiente.
      */
     pdf_design?: PdfDesignApplied | null;
+    /**
+     * La URL de cada archivo (la misma ruta `GET …/{id}/{archivo}`, con tu llave), o `null` mientras la DIAN no lo valida.
+     */
+    file_urls?: DocumentFileUrls;
 }
 
 
@@ -340,6 +351,7 @@ export function DocumentFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'updated_at': json['updated_at'] === undefined ? undefined : json['updated_at'] === null ? null : json['updated_at'],
         'pdf_design_id': json['pdf_design_id'] === undefined ? undefined : json['pdf_design_id'] === null ? null : json['pdf_design_id'],
         'pdf_design': json['pdf_design'] === undefined ? undefined : json['pdf_design'] === null ? null : PdfDesignAppliedFromJSON(json['pdf_design']),
+        'file_urls': json['file_urls'] == null ? undefined : DocumentFileUrlsFromJSON(json['file_urls']),
     };
 }
 
@@ -387,6 +399,7 @@ export function DocumentToJSONTyped(value?: Document | null, ignoreDiscriminator
         'updated_at': value['updated_at'],
         'pdf_design_id': value['pdf_design_id'],
         'pdf_design': PdfDesignAppliedToJSON(value['pdf_design']),
+        'file_urls': DocumentFileUrlsToJSON(value['file_urls']),
     };
 }
 

@@ -106,15 +106,15 @@ import {
 } from './Prepayment.js';
 
 /**
- * El cuerpo de `POST /v1/invoices` (los campos y las reglas de InvoiceInput) más su `idempotency_key`. Sin `contingency` (la 03 va sola). Cada factura puede elegir su numeración con `numbering`; si no sirve, esa factura queda `failed` sin numerarse.
+ * El cuerpo de `POST /v1/invoices` (los campos y las reglas de InvoiceInput) y, si quieres, su `idempotency_key`. Sin `contingency` (la 03 va sola). Cada factura puede elegir su numeración con `numbering`; si no sirve, esa factura queda `failed` sin numerarse.
  * @export
  * @interface InvoiceBatchInvoiceInput
  */
 export interface InvoiceBatchInvoiceInput {
     /**
-     * La Idempotency-Key de ESTA factura (la misma que usarías en POST /v1/invoices): única en el lote y distinta de la del lote.
+     * Opcional: la Idempotency-Key de ESTA factura (la misma que usarías en POST /v1/invoices), única en el lote y distinta de la del lote. Sin ella, la factura usa su `external_id` como clave (como POST /v1/invoices).
      */
-    idempotency_key: string;
+    idempotency_key?: string;
     /**
      * 
      */
@@ -205,7 +205,6 @@ export interface InvoiceBatchInvoiceInput {
  * Check if a given object implements the InvoiceBatchInvoiceInput interface.
  */
 export function instanceOfInvoiceBatchInvoiceInput(value: object): value is InvoiceBatchInvoiceInput {
-    if (!('idempotency_key' in value) || value['idempotency_key'] === undefined) return false;
     if (!('items' in value) || value['items'] === undefined) return false;
     return true;
 }
@@ -220,7 +219,7 @@ export function InvoiceBatchInvoiceInputFromJSONTyped(json: any, ignoreDiscrimin
     }
     return {
         
-        'idempotency_key': json['idempotency_key'],
+        'idempotency_key': json['idempotency_key'] == null ? undefined : json['idempotency_key'],
         'external_id': json['external_id'] == null ? undefined : json['external_id'],
         'customer': json['customer'] == null ? undefined : CustomerFromJSON(json['customer']),
         'items': ((json['items'] as Array<any>).map(ItemInputFromJSON)),

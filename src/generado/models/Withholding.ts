@@ -20,7 +20,7 @@ import { mapValues } from '../runtime.js';
  */
 export interface Withholding {
     /**
-     * Código (texto).
+     * Código (texto). También su nombre: `reteiva` (05), `reterenta` (06), `reteica` (07).
      */
     code: string;
     /**

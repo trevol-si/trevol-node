@@ -85,6 +85,8 @@ export function operacionDe(metodo: string, ruta: string): InfoOperacion | undef
 
 // ── La Idempotency-Key ──────────────────────────────────────────────────────
 const CLAVE_VALIDA = /^[!-~]{1,255}$/;
+/** El prefijo de la Idempotency-Key que genera el SDK (la de la persona nunca se toca). */
+export const PREFIJO_CLAVE = 'trevol-sdk:';
 
 export function validarClave(clave: string): void {
 	if (!CLAVE_VALIDA.test(clave)) {
@@ -196,7 +198,9 @@ export function crearFetch(o: OpcionesTransporte): (url: RequestInfo | URL, init
 		if (op?.idempotente) {
 			const dada = cabeceras.get('Idempotency-Key');
 			if (dada !== null) validarClave(dada);
-			clave = dada ?? o.uuid();
+			// La automática lleva el prefijo `trevol-sdk:`: el servidor, al verlo en la creación de un documento con `external_id`, usa el
+			// `external_id` como clave, y así un reintento después de reiniciar el proceso (otra clave automática) repite el mismo documento en vez de un 409.
+			clave = dada ?? PREFIJO_CLAVE + o.uuid();
 			cabeceras.set('Idempotency-Key', clave);
 		} else {
 			cabeceras.delete('Idempotency-Key');

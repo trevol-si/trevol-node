@@ -20,7 +20,7 @@ import { mapValues } from '../runtime.js';
  */
 export interface PaymentMethod {
     /**
-     * Código (texto).
+     * Código (texto). También su nombre: `undefined` (1), `cash` (10), `check` (20), `bank_deposit` (42), `transfer` (47), `credit_card` (48), `debit_card` (49), `digital_wallet` (98), `other` (ZZZ).
      */
     code: string;
     /**

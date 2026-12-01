@@ -56,7 +56,7 @@ describe('reintentos a través de un método generado', () => {
 		const { trevol, peticiones } = cliente([new TypeError('fetch failed')]);
 		const e = await trevol.invoices.createInvoice({ invoiceInput: ENTRADA_FACTURA }).catch((x) => x);
 		expect(e).toBeInstanceOf(APIConnectionError);
-		expect(e.idempotencyKey).toBe('00000000-0000-4000-8000-000000000001');
+		expect(e.idempotencyKey).toBe('trevol-sdk:00000000-0000-4000-8000-000000000001');
 		expect(peticiones).toHaveLength(3);
 		expect(String(e)).not.toContain('tvl_');
 	});

@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { DocumentFileUrls } from './DocumentFileUrls.js';
+import {
+    DocumentFileUrlsFromJSON,
+    DocumentFileUrlsFromJSONTyped,
+    DocumentFileUrlsToJSON,
+    DocumentFileUrlsToJSONTyped,
+} from './DocumentFileUrls.js';
 import type { Customer } from './Customer.js';
 import {
     CustomerFromJSON,
@@ -268,6 +275,10 @@ export interface EquivalentDocument {
      * El diseño fijado al emitir; null mientras está pendiente.
      */
     pdf_design?: PdfDesignApplied | null;
+    /**
+     * La URL de cada archivo (la misma ruta `GET …/{id}/{archivo}`, con tu llave), o `null` mientras la DIAN no lo valida.
+     */
+    file_urls?: DocumentFileUrls;
 }
 
 
@@ -382,6 +393,7 @@ export function EquivalentDocumentFromJSONTyped(json: any, ignoreDiscriminator: 
         'contingency': json['contingency'] === undefined ? undefined : json['contingency'] === null ? null : EquivalentDocumentContingencyFromJSON(json['contingency']),
         'pdf_design_id': json['pdf_design_id'] === undefined ? undefined : json['pdf_design_id'] === null ? null : json['pdf_design_id'],
         'pdf_design': json['pdf_design'] === undefined ? undefined : json['pdf_design'] === null ? null : PdfDesignAppliedFromJSON(json['pdf_design']),
+        'file_urls': json['file_urls'] == null ? undefined : DocumentFileUrlsFromJSON(json['file_urls']),
     };
 }
 
@@ -430,6 +442,7 @@ export function EquivalentDocumentToJSONTyped(value?: EquivalentDocument | null,
         'contingency': EquivalentDocumentContingencyToJSON(value['contingency']),
         'pdf_design_id': value['pdf_design_id'],
         'pdf_design': PdfDesignAppliedToJSON(value['pdf_design']),
+        'file_urls': DocumentFileUrlsToJSON(value['file_urls']),
     };
 }
 

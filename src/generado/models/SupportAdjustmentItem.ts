@@ -84,6 +84,10 @@ export interface SupportAdjustmentItem {
      * 
      */
     standard_code?: StandardCode;
+    /**
+     * Atajo del IVA: `"vat": 19` es lo mismo que `"taxes": [{"code": "01", "rate": 19}]` (19, 5 o 0). Se suma a los demás impuestos de `taxes`; no mandes el IVA en los dos. Solo al crear: la respuesta lo trae en `taxes`.
+     */
+    vat?: string;
 }
 
 /**
@@ -115,6 +119,7 @@ export function SupportAdjustmentItemFromJSONTyped(json: any, ignoreDiscriminato
         'discounts': json['discounts'] == null ? undefined : ((json['discounts'] as Array<any>).map(ItemAllowanceFromJSON)),
         'charges': json['charges'] == null ? undefined : ((json['charges'] as Array<any>).map(SupportItemChargeFromJSON)),
         'standard_code': json['standard_code'] == null ? undefined : StandardCodeFromJSON(json['standard_code']),
+        'vat': json['vat'] == null ? undefined : json['vat'],
     };
 }
 
@@ -138,6 +143,7 @@ export function SupportAdjustmentItemToJSONTyped(value?: SupportAdjustmentItem |
         'discounts': value['discounts'] == null ? undefined : ((value['discounts'] as Array<any>).map(ItemAllowanceToJSON)),
         'charges': value['charges'] == null ? undefined : ((value['charges'] as Array<any>).map(SupportItemChargeToJSON)),
         'standard_code': StandardCodeToJSON(value['standard_code']),
+        'vat': value['vat'],
     };
 }
 

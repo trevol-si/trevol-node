@@ -99,6 +99,10 @@ export interface SupportItem {
      * Fecha de la compra. Obligatoria en el acumulado semanal (entre 6 días antes de hoy y hoy); por operación no se informa.
      */
     purchase_date?: string;
+    /**
+     * Atajo del IVA: `"vat": 19` es lo mismo que `"taxes": [{"code": "01", "rate": 19}]` (19, 5 o 0). Se suma a los demás impuestos de `taxes`; no mandes el IVA en los dos. Solo al crear: la respuesta lo trae en `taxes`.
+     */
+    vat?: string;
 }
 
 /**
@@ -132,6 +136,7 @@ export function SupportItemFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'withholdings': json['withholdings'] == null ? undefined : ((json['withholdings'] as Array<any>).map(SupportItemWithholdingFromJSON)),
         'standard_code': json['standard_code'] == null ? undefined : StandardCodeFromJSON(json['standard_code']),
         'purchase_date': json['purchase_date'] == null ? undefined : json['purchase_date'],
+        'vat': json['vat'] == null ? undefined : json['vat'],
     };
 }
 
@@ -157,6 +162,7 @@ export function SupportItemToJSONTyped(value?: SupportItem | null, ignoreDiscrim
         'withholdings': value['withholdings'] == null ? undefined : ((value['withholdings'] as Array<any>).map(SupportItemWithholdingToJSON)),
         'standard_code': StandardCodeToJSON(value['standard_code']),
         'purchase_date': value['purchase_date'],
+        'vat': value['vat'],
     };
 }
 

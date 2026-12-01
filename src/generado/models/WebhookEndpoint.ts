@@ -44,7 +44,7 @@ export interface WebhookEndpoint {
      */
     events?: Array<WebhookEndpointEventsEnum>;
     /**
-     * Qué catálogo recibe con `["*"]`: `1` = el de la fase 2 (facturas, notas, saldo, numeración y certificado); `2` = también documento soporte, documento equivalente, nómina y eventos RADIAN; `3` = también lo recibido, la sincronización con la DIAN, la numeración automática, los lotes y la contingencia; `4` = también los clientes y productos del catálogo, el rango de numeración agotado y los reportes asíncronos. Un endpoint queda en el catálogo con que se guardó hasta que guardes de nuevo su lista de eventos (PATCH `events`) o actives `follow_latest_catalog`; los nuevos nacen en 4. Una lista explícita siempre recibe lo que pide.
+     * Qué catálogo recibe con `["*"]`: `1` = el de la fase 2 (facturas, notas, saldo, numeración y certificado); `2` = también documento soporte, documento equivalente, nómina y eventos RADIAN; `3` = también lo recibido, la sincronización con la DIAN, la numeración automática, los lotes y la contingencia; `4` = también los clientes y productos del catálogo, el rango de numeración agotado y los reportes asíncronos. Un endpoint queda en el catálogo con que se guardó hasta que guardes de nuevo su lista de eventos (PATCH `events`); un `["*"]` nuevo sigue el catálogo más nuevo salvo que pongas `follow_latest_catalog: false`. Una lista explícita siempre recibe lo que pide.
      */
     catalog_version?: WebhookEndpointCatalogVersionEnum;
     /**
@@ -56,7 +56,7 @@ export interface WebhookEndpoint {
      */
     disabled_reason?: WebhookEndpointDisabledReasonEnum | null;
     /**
-     * Con `events: ["*"]`, recibe el catálogo más nuevo sin volver a guardar la lista (y `catalog_version` dice ese catálogo). Por defecto false: un `["*"]` se queda en el catálogo con que se guardó. Tu receptor tiene que ignorar los tipos que no conoce.
+     * Con `events: ["*"]`, recibe el catálogo más nuevo sin volver a guardar la lista (y `catalog_version` dice ese catálogo). Un `["*"]` nace con true. Tu receptor tiene que ignorar los tipos que no conoce.
      */
     follow_latest_catalog?: boolean;
     /**

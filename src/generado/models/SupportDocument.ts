@@ -69,6 +69,13 @@ import {
     SupportDocumentDeliveryToJSON,
     SupportDocumentDeliveryToJSONTyped,
 } from './SupportDocumentDelivery.js';
+import type { SupportDocumentFileUrls } from './SupportDocumentFileUrls.js';
+import {
+    SupportDocumentFileUrlsFromJSON,
+    SupportDocumentFileUrlsFromJSONTyped,
+    SupportDocumentFileUrlsToJSON,
+    SupportDocumentFileUrlsToJSONTyped,
+} from './SupportDocumentFileUrls.js';
 import type { DocumentTotals } from './DocumentTotals.js';
 import {
     DocumentTotalsFromJSON,
@@ -194,6 +201,10 @@ export interface SupportDocument {
      * 
      */
     adjustment_note?: SupportAdjustmentReference | null;
+    /**
+     * La URL de cada archivo (la misma ruta `GET …/{id}/{archivo}`, con tu llave), o `null` mientras la DIAN no lo valida.
+     */
+    file_urls?: SupportDocumentFileUrls;
 }
 
 
@@ -290,6 +301,7 @@ export function SupportDocumentFromJSONTyped(json: any, ignoreDiscriminator: boo
         'allowance_charges': json['allowance_charges'] == null ? undefined : ((json['allowance_charges'] as Array<any>).map(AllowanceChargeFromJSON)),
         'transmission': json['transmission'] == null ? undefined : json['transmission'],
         'adjustment_note': json['adjustment_note'] === undefined ? undefined : json['adjustment_note'] === null ? null : SupportAdjustmentReferenceFromJSON(json['adjustment_note']),
+        'file_urls': json['file_urls'] == null ? undefined : SupportDocumentFileUrlsFromJSON(json['file_urls']),
     };
 }
 
@@ -330,6 +342,7 @@ export function SupportDocumentToJSONTyped(value?: SupportDocument | null, ignor
         'allowance_charges': value['allowance_charges'] == null ? undefined : ((value['allowance_charges'] as Array<any>).map(AllowanceChargeToJSON)),
         'transmission': value['transmission'],
         'adjustment_note': SupportAdjustmentReferenceToJSON(value['adjustment_note']),
+        'file_urls': SupportDocumentFileUrlsToJSON(value['file_urls']),
     };
 }
 

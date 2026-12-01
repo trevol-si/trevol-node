@@ -340,7 +340,7 @@ describe('el recurso account', () => {
 			['DELETE', `/v1/account/companies/${EMPRESA}/api_keys/key_${'3'.repeat(32)}`]
 		]);
 		expect(peticiones[0]!.cabeceras.get('idempotency-key')).toBe('ALTA-900373427');
-		expect(peticiones[1]!.cabeceras.get('idempotency-key')).toBe('00000000-0000-4000-8000-000000000001');
+		expect(peticiones[1]!.cabeceras.get('idempotency-key')).toBe('trevol-sdk:00000000-0000-4000-8000-000000000001');
 		expect(peticiones[2]!.cabeceras.get('idempotency-key')).toBeNull();
 		expect(JSON.parse(peticiones[0]!.cuerpo!)).toEqual({ nit: '900373427', name: 'DISTRIBUIDORA LOS ANDES SAS' });
 		expect(JSON.parse(peticiones[1]!.cuerpo!)).toEqual({ name: 'ERP de la bodega', permissions: 'write' });
@@ -361,7 +361,7 @@ describe('createAccountCompanyApiKey solo se reintenta ante un 429', () => {
 		const { trevol, peticiones, esperas } = cliente([problema(503, 'dian_unavailable', { retryable: true })], {}, LLAVE_ADMIN_TEST);
 		const e = await trevol.account.createAccountCompanyApiKey(entrada).catch((x) => x);
 		expect(e).toBeInstanceOf(DianUnavailableError);
-		expect(e.idempotencyKey).toBe('00000000-0000-4000-8000-000000000001');
+		expect(e.idempotencyKey).toBe('trevol-sdk:00000000-0000-4000-8000-000000000001');
 		expect(peticiones).toHaveLength(1);
 		expect(esperas).toEqual([]);
 	});
@@ -411,7 +411,7 @@ describe('los errores de la llave de administración', () => {
 		expect(e).toBeInstanceOf(RateLimitError);
 		expect(e.retryAfter).toBe(3600);
 		expect(e.problem.limit).toBe('hour');
-		expect(e.idempotencyKey).toBe('00000000-0000-4000-8000-000000000001');
+		expect(e.idempotencyKey).toBe('trevol-sdk:00000000-0000-4000-8000-000000000001');
 		expect(peticiones).toHaveLength(1);
 		expect(esperas).toEqual([]);
 	});

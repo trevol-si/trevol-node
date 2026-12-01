@@ -126,6 +126,10 @@ export interface EquivalentItemInput {
      * El mandante de un ingreso para terceros (con NIT en 272 y 274).
      */
     mandator?: ItemMandator;
+    /**
+     * Atajo del IVA: `"vat": 19` es lo mismo que `"taxes": [{"code": "01", "rate": 19}]` (19, 5 o 0). Se suma a los demás impuestos de `taxes`; no mandes el IVA en los dos. Solo al crear: la respuesta lo trae en `taxes`.
+     */
+    vat?: string;
 }
 
 
@@ -173,6 +177,7 @@ export function EquivalentItemInputFromJSONTyped(json: any, ignoreDiscriminator:
         'model': json['model'] == null ? undefined : json['model'],
         'income': json['income'] == null ? undefined : json['income'],
         'mandator': json['mandator'] == null ? undefined : ItemMandatorFromJSON(json['mandator']),
+        'vat': json['vat'] == null ? undefined : json['vat'],
     };
 }
 
@@ -203,6 +208,7 @@ export function EquivalentItemInputToJSONTyped(value?: EquivalentItemInput | nul
         'model': value['model'],
         'income': value['income'],
         'mandator': ItemMandatorToJSON(value['mandator']),
+        'vat': value['vat'],
     };
 }
 

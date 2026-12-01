@@ -33,6 +33,81 @@ import {
     ProblemFromJSON,
     ProblemToJSON,
 } from '../models/Problem.js';
+import {
+    type RadianActionInput,
+    RadianActionInputFromJSON,
+    RadianActionInputToJSON,
+} from '../models/RadianActionInput.js';
+import {
+    type RadianClaimInput,
+    RadianClaimInputFromJSON,
+    RadianClaimInputToJSON,
+} from '../models/RadianClaimInput.js';
+import {
+    type RadianEvent,
+    RadianEventFromJSON,
+    RadianEventToJSON,
+} from '../models/RadianEvent.js';
+
+export interface AcceptDianDocumentRequest {
+    /**
+     * El id del documento recibido (`ddoc_…`).
+     */
+    id: string;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+    /**
+     * 
+     */
+    radianActionInput?: RadianActionInput;
+}
+
+export interface AcknowledgeDianDocumentRequest {
+    /**
+     * El id del documento recibido (`ddoc_…`).
+     */
+    id: string;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+    /**
+     * 
+     */
+    radianActionInput?: RadianActionInput;
+}
+
+export interface ClaimDianDocumentRequest {
+    /**
+     * El id del documento recibido (`ddoc_…`).
+     */
+    id: string;
+    /**
+     * 
+     */
+    radianClaimInput: RadianClaimInput;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+}
+
+export interface ConfirmDianDocumentReceiptRequest {
+    /**
+     * El id del documento recibido (`ddoc_…`).
+     */
+    id: string;
+    /**
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
+     */
+    idempotencyKey?: string;
+    /**
+     * 
+     */
+    radianActionInput?: RadianActionInput;
+}
 
 export interface DownloadDianDocumentPdfRequest {
     /**
@@ -101,6 +176,261 @@ export interface RequestDianDocumentPdfRequest {
  * 
  */
 export class DianDocumentsApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for acceptDianDocument without sending the request
+     */
+    async acceptDianDocumentRequestOpts(requestParameters: AcceptDianDocumentRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling acceptDianDocument().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/dian_documents/{id}/accept`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RadianActionInputToJSON(requestParameters['radianActionInput']),
+        };
+    }
+
+    /**
+     * Envía el evento 033 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Aceptar una factura recibida (033)
+     */
+    async acceptDianDocumentRaw(requestParameters: AcceptDianDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RadianEvent>> {
+        const requestOptions = await this.acceptDianDocumentRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RadianEventFromJSON(jsonValue));
+    }
+
+    /**
+     * Envía el evento 033 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Aceptar una factura recibida (033)
+     */
+    async acceptDianDocument(requestParameters: AcceptDianDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RadianEvent> {
+        const response = await this.acceptDianDocumentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for acknowledgeDianDocument without sending the request
+     */
+    async acknowledgeDianDocumentRequestOpts(requestParameters: AcknowledgeDianDocumentRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling acknowledgeDianDocument().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/dian_documents/{id}/acknowledge`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RadianActionInputToJSON(requestParameters['radianActionInput']),
+        };
+    }
+
+    /**
+     * Envía el evento 030 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Acusar recibo de una factura recibida (030)
+     */
+    async acknowledgeDianDocumentRaw(requestParameters: AcknowledgeDianDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RadianEvent>> {
+        const requestOptions = await this.acknowledgeDianDocumentRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RadianEventFromJSON(jsonValue));
+    }
+
+    /**
+     * Envía el evento 030 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Acusar recibo de una factura recibida (030)
+     */
+    async acknowledgeDianDocument(requestParameters: AcknowledgeDianDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RadianEvent> {
+        const response = await this.acknowledgeDianDocumentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for claimDianDocument without sending the request
+     */
+    async claimDianDocumentRequestOpts(requestParameters: ClaimDianDocumentRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling claimDianDocument().'
+            );
+        }
+
+        if (requestParameters['radianClaimInput'] == null) {
+            throw new runtime.RequiredError(
+                'radianClaimInput',
+                'Required parameter "radianClaimInput" was null or undefined when calling claimDianDocument().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/dian_documents/{id}/claim`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RadianClaimInputToJSON(requestParameters['radianClaimInput']),
+        };
+    }
+
+    /**
+     * Envía el evento 031 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Reclamar una factura recibida (031)
+     */
+    async claimDianDocumentRaw(requestParameters: ClaimDianDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RadianEvent>> {
+        const requestOptions = await this.claimDianDocumentRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RadianEventFromJSON(jsonValue));
+    }
+
+    /**
+     * Envía el evento 031 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Reclamar una factura recibida (031)
+     */
+    async claimDianDocument(requestParameters: ClaimDianDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RadianEvent> {
+        const response = await this.claimDianDocumentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for confirmDianDocumentReceipt without sending the request
+     */
+    async confirmDianDocumentReceiptRequestOpts(requestParameters: ConfirmDianDocumentReceiptRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling confirmDianDocumentReceipt().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['idempotencyKey'] != null) {
+            headerParameters['Idempotency-Key'] = String(requestParameters['idempotencyKey']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("llave", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/dian_documents/{id}/confirm_receipt`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RadianActionInputToJSON(requestParameters['radianActionInput']),
+        };
+    }
+
+    /**
+     * Envía el evento 032 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Confirmar el recibo del bien o servicio (032)
+     */
+    async confirmDianDocumentReceiptRaw(requestParameters: ConfirmDianDocumentReceiptRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RadianEvent>> {
+        const requestOptions = await this.confirmDianDocumentReceiptRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => RadianEventFromJSON(jsonValue));
+    }
+
+    /**
+     * Envía el evento 032 sobre esta factura RECIBIDA (de `GET /v1/dian_documents`, `direction: received`): Trevol arma `POST /v1/radian_events` con su CUFE, su número y su emisor, y responde como esa operación. La DIAN pide el orden: acuse (030) → recibo del bien (032) → aceptación (033) o reclamo (031). Repetirlo devuelve el mismo evento. 409 `invalid_state` si el documento no es una factura recibida.
+     * Confirmar el recibo del bien o servicio (032)
+     */
+    async confirmDianDocumentReceipt(requestParameters: ConfirmDianDocumentReceiptRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RadianEvent> {
+        const response = await this.confirmDianDocumentReceiptRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for downloadDianDocumentPdf without sending the request

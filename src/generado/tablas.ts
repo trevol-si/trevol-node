@@ -22,7 +22,7 @@ import {
 	TestEventDataFromJSON,
 } from './models/index.js';
 
-export const VERSION = "0.7.0";
+export const VERSION = "0.8.0";
 export const API_VERSION = "2026-11-28";
 
 export interface InfoOperacion {
@@ -39,6 +39,26 @@ export interface InfoOperacion {
 }
 
 export const OPERACIONES: readonly InfoOperacion[] = [
+	{
+		"operationId": "acceptDianDocument",
+		"metodo": "POST",
+		"ruta": "/dian_documents/{id}/accept",
+		"recurso": "DianDocuments",
+		"idempotente": true,
+		"reintento": "seguro",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
+	{
+		"operationId": "acknowledgeDianDocument",
+		"metodo": "POST",
+		"ruta": "/dian_documents/{id}/acknowledge",
+		"recurso": "DianDocuments",
+		"idempotente": true,
+		"reintento": "seguro",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
 	{
 		"operationId": "archivePdfDesign",
 		"metodo": "POST",
@@ -66,6 +86,26 @@ export const OPERACIONES: readonly InfoOperacion[] = [
 		"recurso": "NumberingRequests",
 		"idempotente": false,
 		"reintento": "solo_429",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
+	{
+		"operationId": "claimDianDocument",
+		"metodo": "POST",
+		"ruta": "/dian_documents/{id}/claim",
+		"recurso": "DianDocuments",
+		"idempotente": true,
+		"reintento": "seguro",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
+	{
+		"operationId": "confirmDianDocumentReceipt",
+		"metodo": "POST",
+		"ruta": "/dian_documents/{id}/confirm_receipt",
+		"recurso": "DianDocuments",
+		"idempotente": true,
+		"reintento": "seguro",
 		"binario": null,
 		"llave": "api_o_administracion"
 	},
@@ -264,6 +304,26 @@ export const OPERACIONES: readonly InfoOperacion[] = [
 		"metodo": "POST",
 		"ruta": "/invoice_batches",
 		"recurso": "InvoiceBatches",
+		"idempotente": true,
+		"reintento": "seguro",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
+	{
+		"operationId": "createInvoiceCreditNote",
+		"metodo": "POST",
+		"ruta": "/invoices/{id}/credit_notes",
+		"recurso": "Invoices",
+		"idempotente": true,
+		"reintento": "seguro",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
+	{
+		"operationId": "createInvoiceTacitAcceptance",
+		"metodo": "POST",
+		"ruta": "/invoices/{id}/tacit_acceptance",
+		"recurso": "Invoices",
 		"idempotente": true,
 		"reintento": "seguro",
 		"binario": null,
@@ -1835,6 +1895,16 @@ export const OPERACIONES: readonly InfoOperacion[] = [
 		"ruta": "/webhook_endpoints/{id}",
 		"recurso": "WebhookEndpoints",
 		"idempotente": false,
+		"reintento": "seguro",
+		"binario": null,
+		"llave": "api_o_administracion"
+	},
+	{
+		"operationId": "voidInvoice",
+		"metodo": "POST",
+		"ruta": "/invoices/{id}/void",
+		"recurso": "Invoices",
+		"idempotente": true,
 		"reintento": "seguro",
 		"binario": null,
 		"llave": "api_o_administracion"

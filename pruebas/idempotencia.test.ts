@@ -9,7 +9,7 @@ describe('Idempotency-Key', () => {
     expect(peticiones).toHaveLength(3);
     const claves = peticiones.map((p) => p.cabeceras.get('idempotency-key'));
     expect(new Set(claves).size).toBe(1);
-    expect(claves[0]).toBe('00000000-0000-4000-8000-000000000001');
+    expect(claves[0]).toBe('trevol-sdk:00000000-0000-4000-8000-000000000001');
     // y el cuerpo viaja entero en cada intento (el reintento no lee un cuerpo ya consumido)
     expect(new Set(peticiones.map((p) => p.cuerpo)).size).toBe(1);
     expect(JSON.parse(peticiones[2]!.cuerpo!).external_id).toBe('VENTA-2026-000123');
@@ -31,7 +31,7 @@ describe('Idempotency-Key', () => {
   it('la lleva el error para reintentar más tarde con la misma', async () => {
     const { trevol } = cliente([problema(422, 'dian_rejected')]);
     const e = await trevol.invoices.createInvoice({ invoiceInput: ENTRADA_FACTURA }).catch((x) => x);
-    expect(e.idempotencyKey).toBe('00000000-0000-4000-8000-000000000001');
+    expect(e.idempotencyKey).toBe('trevol-sdk:00000000-0000-4000-8000-000000000001');
   });
 
   it('crear, corregir y la recarga la llevan; leer, enviar y los endpoints no', async () => {

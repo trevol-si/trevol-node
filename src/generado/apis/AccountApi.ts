@@ -80,7 +80,7 @@ export interface CreateAccountCompanyRequest {
      */
     accountCompanyInput: AccountCompanyInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -95,7 +95,7 @@ export interface CreateAccountCompanyApiKeyRequest {
      */
     accountApiKeyInput: AccountApiKeyInput;
     /**
-     * Obligatoria: 1 a 255 caracteres ASCII visibles, única por pedido (7 días).
+     * Opcional (1 a 255 ASCII visibles, 7 días). Sin ella, un documento usa su `external_id` como clave.
      */
     idempotencyKey?: string;
 }
@@ -288,7 +288,7 @@ export class AccountApi extends runtime.BaseAPI {
     }
 
     /**
-     * Reserva una empresa nueva en tu cuenta: responde 201 con ella en `pending`. La vinculación con la DIAN (MUISCA, certificado, set de pruebas) la termina la empresa en la app, en `onboarding_url`: la API no recibe certificados, contraseñas, PIN ni tokens (un campo así es 422) y no consulta a la DIAN. Solo con una llave de producción (`tva_live_…`; con una `tva_test_…`, 403 con `reason: live_mode_required`) que tenga `companies:write`; ese permiso solo lo tiene una llave que alcanza todas las empresas de la cuenta (una con alcance de lista recibe 403 con `required_permission: companies:write`). `Idempotency-Key` obligatoria (7 días; la comparten las llaves de la cuenta en el mismo ambiente): repetirla devuelve la misma respuesta (201 o 409) con `Idempotent-Replayed: true`. Si el NIT ya está en tu cuenta: 409 `company_exists` con la empresa en `company`. Tope: 20 altas por hora y 100 por día por cuenta (429 `company_limit_reached`, con `limit` y `retry_after`).
+     * Reserva una empresa nueva en tu cuenta: responde 201 con ella en `pending`. La vinculación con la DIAN (MUISCA, certificado, set de pruebas) la termina la empresa en la app, en `onboarding_url`: la API no recibe certificados, contraseñas, PIN ni tokens (un campo así es 422) y no consulta a la DIAN. Solo con una llave de producción (`tva_live_…`; con una `tva_test_…`, 403 con `reason: live_mode_required`) que tenga `companies:write`; ese permiso solo lo tiene una llave que alcanza todas las empresas de la cuenta (una con alcance de lista recibe 403 con `required_permission: companies:write`). Con `Idempotency-Key` (opcional; 7 días; la comparten las llaves de la cuenta en el mismo ambiente), repetirla devuelve la misma respuesta (201 o 409) con `Idempotent-Replayed: true`. Si el NIT ya está en tu cuenta: 409 `company_exists` con la empresa en `company`. Tope: 20 altas por hora y 100 por día por cuenta (429 `company_limit_reached`, con `limit` y `retry_after`).
      * Reservar una empresa
      */
     async createAccountCompanyRaw(requestParameters: CreateAccountCompanyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AccountCompany>> {
@@ -299,7 +299,7 @@ export class AccountApi extends runtime.BaseAPI {
     }
 
     /**
-     * Reserva una empresa nueva en tu cuenta: responde 201 con ella en `pending`. La vinculación con la DIAN (MUISCA, certificado, set de pruebas) la termina la empresa en la app, en `onboarding_url`: la API no recibe certificados, contraseñas, PIN ni tokens (un campo así es 422) y no consulta a la DIAN. Solo con una llave de producción (`tva_live_…`; con una `tva_test_…`, 403 con `reason: live_mode_required`) que tenga `companies:write`; ese permiso solo lo tiene una llave que alcanza todas las empresas de la cuenta (una con alcance de lista recibe 403 con `required_permission: companies:write`). `Idempotency-Key` obligatoria (7 días; la comparten las llaves de la cuenta en el mismo ambiente): repetirla devuelve la misma respuesta (201 o 409) con `Idempotent-Replayed: true`. Si el NIT ya está en tu cuenta: 409 `company_exists` con la empresa en `company`. Tope: 20 altas por hora y 100 por día por cuenta (429 `company_limit_reached`, con `limit` y `retry_after`).
+     * Reserva una empresa nueva en tu cuenta: responde 201 con ella en `pending`. La vinculación con la DIAN (MUISCA, certificado, set de pruebas) la termina la empresa en la app, en `onboarding_url`: la API no recibe certificados, contraseñas, PIN ni tokens (un campo así es 422) y no consulta a la DIAN. Solo con una llave de producción (`tva_live_…`; con una `tva_test_…`, 403 con `reason: live_mode_required`) que tenga `companies:write`; ese permiso solo lo tiene una llave que alcanza todas las empresas de la cuenta (una con alcance de lista recibe 403 con `required_permission: companies:write`). Con `Idempotency-Key` (opcional; 7 días; la comparten las llaves de la cuenta en el mismo ambiente), repetirla devuelve la misma respuesta (201 o 409) con `Idempotent-Replayed: true`. Si el NIT ya está en tu cuenta: 409 `company_exists` con la empresa en `company`. Tope: 20 altas por hora y 100 por día por cuenta (429 `company_limit_reached`, con `limit` y `retry_after`).
      * Reservar una empresa
      */
     async createAccountCompany(requestParameters: CreateAccountCompanyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AccountCompany> {
@@ -357,7 +357,7 @@ export class AccountApi extends runtime.BaseAPI {
     }
 
     /**
-     * Crea una llave `tvl_` de la empresa en el ambiente de tu llave de administración (`tvl_test_…` con una `tva_test_…`, `tvl_live_…` con una `tva_live_…`) y responde 201 con su `token` UNA vez: guárdalo, Trevol solo guarda su hash. `Idempotency-Key` obligatoria: repetirla devuelve la misma llave con `token: null` e `Idempotent-Replayed: true`. La empresa tiene que estar habilitada (si no, 422 `company_not_enabled`) y tener menos de 10 llaves activas, contando los dos ambientes (si no, 409 `key_limit_reached`). `customers_read` solo si tu llave de administración tiene `customers:read` (si no, 403 con `required_permission`). Al titular de la cuenta le llega un correo. Pide `keys:write`: trata a esa llave como una que emite. Crear y revocar suman 60 por hora por llave (429 con `limit: api_keys`). Si revocas la llave de administración, caen con ella las llaves que creó.
+     * Crea una llave `tvl_` de la empresa en el ambiente de tu llave de administración (`tvl_test_…` con una `tva_test_…`, `tvl_live_…` con una `tva_live_…`) y responde 201 con su `token` UNA vez: guárdalo, Trevol solo guarda su hash. Con `Idempotency-Key` (opcional), repetirla devuelve la misma llave con `token: null` e `Idempotent-Replayed: true`. La empresa tiene que estar habilitada (si no, 422 `company_not_enabled`) y tener menos de 10 llaves activas, contando los dos ambientes (si no, 409 `key_limit_reached`). `customers_read` solo si tu llave de administración tiene `customers:read` (si no, 403 con `required_permission`). Al titular de la cuenta le llega un correo. Pide `keys:write`: trata a esa llave como una que emite. Crear y revocar suman 60 por hora por llave (429 con `limit: api_keys`). Si revocas la llave de administración, caen con ella las llaves que creó.
      * Crear una llave de empresa
      */
     async createAccountCompanyApiKeyRaw(requestParameters: CreateAccountCompanyApiKeyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AccountApiKey>> {
@@ -368,7 +368,7 @@ export class AccountApi extends runtime.BaseAPI {
     }
 
     /**
-     * Crea una llave `tvl_` de la empresa en el ambiente de tu llave de administración (`tvl_test_…` con una `tva_test_…`, `tvl_live_…` con una `tva_live_…`) y responde 201 con su `token` UNA vez: guárdalo, Trevol solo guarda su hash. `Idempotency-Key` obligatoria: repetirla devuelve la misma llave con `token: null` e `Idempotent-Replayed: true`. La empresa tiene que estar habilitada (si no, 422 `company_not_enabled`) y tener menos de 10 llaves activas, contando los dos ambientes (si no, 409 `key_limit_reached`). `customers_read` solo si tu llave de administración tiene `customers:read` (si no, 403 con `required_permission`). Al titular de la cuenta le llega un correo. Pide `keys:write`: trata a esa llave como una que emite. Crear y revocar suman 60 por hora por llave (429 con `limit: api_keys`). Si revocas la llave de administración, caen con ella las llaves que creó.
+     * Crea una llave `tvl_` de la empresa en el ambiente de tu llave de administración (`tvl_test_…` con una `tva_test_…`, `tvl_live_…` con una `tva_live_…`) y responde 201 con su `token` UNA vez: guárdalo, Trevol solo guarda su hash. Con `Idempotency-Key` (opcional), repetirla devuelve la misma llave con `token: null` e `Idempotent-Replayed: true`. La empresa tiene que estar habilitada (si no, 422 `company_not_enabled`) y tener menos de 10 llaves activas, contando los dos ambientes (si no, 409 `key_limit_reached`). `customers_read` solo si tu llave de administración tiene `customers:read` (si no, 403 con `required_permission`). Al titular de la cuenta le llega un correo. Pide `keys:write`: trata a esa llave como una que emite. Crear y revocar suman 60 por hora por llave (429 con `limit: api_keys`). Si revocas la llave de administración, caen con ella las llaves que creó.
      * Crear una llave de empresa
      */
     async createAccountCompanyApiKey(requestParameters: CreateAccountCompanyApiKeyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AccountApiKey> {
